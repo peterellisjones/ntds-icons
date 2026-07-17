@@ -92,7 +92,13 @@ pub enum ShapeCmd {
     /// This matches Bevy's `Gizmos::arc_2d` parameterization where the
     /// isometry rotation equals `direction_angle` and the arc sweeps
     /// `arc_angle` symmetrically around that direction.
-    Arc { cx: f32, cy: f32, r: f32, direction_angle: f32, arc_angle: f32 },
+    Arc {
+        cx: f32,
+        cy: f32,
+        r: f32,
+        direction_angle: f32,
+        arc_angle: f32,
+    },
     /// Stroke a single line segment.
     Line { x1: f32, y1: f32, x2: f32, y2: f32 },
     /// Stroke a closed polygon (first point == last point in the output).
@@ -246,7 +252,7 @@ pub fn describe_bda_decoration(
 }
 
 /// Length of heading vector line as a multiple of the symbol radius.
-pub const HEADING_VECTOR_LENGTH_RATIO: f32 = 2.0;
+pub const HEADING_VECTOR_LENGTH_RATIO: f32 = 1.7;
 
 /// Return shape commands for a heading vector line from symbol center
 /// outward at the given angle.
@@ -291,7 +297,14 @@ pub fn describe_group_symbol(
     emit_base_shape(&mut cmds, shape_class, aff, cx, cy, radius);
 
     // Outer concentric outline at GROUP_OUTER_RADIUS_RATIO × radius
-    emit_base_shape(&mut cmds, shape_class, aff, cx, cy, radius * GROUP_OUTER_RADIUS_RATIO);
+    emit_base_shape(
+        &mut cmds,
+        shape_class,
+        aff,
+        cx,
+        cy,
+        radius * GROUP_OUTER_RADIUS_RATIO,
+    );
 
     // Center dot
     emit_stationary_dot(&mut cmds, cx, cy, radius);
@@ -493,8 +506,18 @@ fn emit_circle(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32) {
 /// `open_at_bottom=true` → upper semicircle (friendly air): `direction_angle = -PI/2`, `arc_angle = PI`
 /// `open_at_bottom=false` → lower semicircle (friendly sub): `direction_angle = PI/2`, `arc_angle = PI`
 fn emit_semicircle(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32, open_at_bottom: bool) {
-    let direction_angle = if open_at_bottom { -FRAC_PI_2 } else { FRAC_PI_2 };
-    cmds.push(ShapeCmd::Arc { cx, cy, r, direction_angle, arc_angle: PI });
+    let direction_angle = if open_at_bottom {
+        -FRAC_PI_2
+    } else {
+        FRAC_PI_2
+    };
+    cmds.push(ShapeCmd::Arc {
+        cx,
+        cy,
+        r,
+        direction_angle,
+        arc_angle: PI,
+    });
 }
 
 /// Diamond (4-point rhombus) with vertices at distance `r` along each axis.
@@ -523,16 +546,22 @@ fn emit_square(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32) {
 /// Upper or lower half of a diamond. `open_at_bottom=true` gives the upper half (^).
 fn emit_half_diamond(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32, open_at_bottom: bool) {
     let tip_y = if open_at_bottom { cy + r } else { cy - r };
-    cmds.push(ShapeCmd::LineStrip(vec![[cx - r, cy], [cx, tip_y], [cx + r, cy]]));
+    cmds.push(ShapeCmd::LineStrip(vec![
+        [cx - r, cy],
+        [cx, tip_y],
+        [cx + r, cy],
+    ]));
 }
 
 /// Upper or lower half of a square. `open_at_bottom=true` gives a ⊓ shape (open at bottom).
 fn emit_half_square(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32, open_at_bottom: bool) {
     let bar_y = if open_at_bottom { cy + r } else { cy - r };
-    cmds.push(ShapeCmd::LineStrip(vec![[cx - r, cy], [cx - r, bar_y], [cx + r, bar_y], [
-        cx + r,
-        cy,
-    ]]));
+    cmds.push(ShapeCmd::LineStrip(vec![
+        [cx - r, cy],
+        [cx - r, bar_y],
+        [cx + r, bar_y],
+        [cx + r, cy],
+    ]));
 }
 
 /// Inset fraction for cross shape — determines the width of each arm relative
@@ -591,9 +620,19 @@ fn emit_carrier_lines(cmds: &mut Vec<ShapeCmd>, aff: ShapeAffiliation, cx: f32, 
         ShapeAffiliation::Unknown | ShapeAffiliation::Neutral => r,
     };
     // Left line
-    cmds.push(ShapeCmd::Line { x1: cx - dx, y1: cy - h, x2: cx - dx, y2: cy + h });
+    cmds.push(ShapeCmd::Line {
+        x1: cx - dx,
+        y1: cy - h,
+        x2: cx - dx,
+        y2: cy + h,
+    });
     // Right line
-    cmds.push(ShapeCmd::Line { x1: cx + dx, y1: cy - h, x2: cx + dx, y2: cy + h });
+    cmds.push(ShapeCmd::Line {
+        x1: cx + dx,
+        y1: cy - h,
+        x2: cx + dx,
+        y2: cy + h,
+    });
 }
 
 /// Helicopter "ears" — angled lines from the symbol perimeter out to the
@@ -660,9 +699,19 @@ fn emit_letter_m(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32) {
 fn emit_letter_t(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32) {
     let s = r * 0.4;
     // Horizontal bar across the top.
-    cmds.push(ShapeCmd::Line { x1: cx - s, y1: cy + s, x2: cx + s, y2: cy + s });
+    cmds.push(ShapeCmd::Line {
+        x1: cx - s,
+        y1: cy + s,
+        x2: cx + s,
+        y2: cy + s,
+    });
     // Vertical stem from the bar down to the bottom.
-    cmds.push(ShapeCmd::Line { x1: cx, y1: cy + s, x2: cx, y2: cy - s });
+    cmds.push(ShapeCmd::Line {
+        x1: cx,
+        y1: cy + s,
+        x2: cx,
+        y2: cy - s,
+    });
 }
 
 /// Small filled dot at center.
