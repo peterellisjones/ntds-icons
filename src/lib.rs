@@ -11,7 +11,6 @@
 //!
 //! - [`build`] (feature `build`) — the font generator: `build_font`, WOFF2, and
 //!   specimen rendering. Pulls kurbo/write-fonts; off by default.
-//!
 pub mod codepoints;
 pub mod layout;
 pub mod shapes;

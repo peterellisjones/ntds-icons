@@ -6,8 +6,10 @@
 
 use resvg::{tiny_skia, usvg};
 
-use crate::codepoints::glyph;
-use crate::shapes::{NtdsShapeClass, ShapeAffiliation};
+use crate::{
+    codepoints::glyph,
+    shapes::{NtdsShapeClass, ShapeAffiliation},
+};
 
 // Specimen palette (this is a standalone preview, not dronecom UI).
 const BG: &str = "#0d1117";
@@ -72,8 +74,8 @@ fn build_svg(width: u32, height: u32) -> String {
 
     // Title.
     s.push_str(&format!(
-        "<text x=\"20\" y=\"44\" font-family=\"sans-serif\" font-size=\"30\" \
-         font-weight=\"bold\" fill=\"{TITLE}\">NTDS Icons</text>"
+        "<text x=\"20\" y=\"44\" font-family=\"sans-serif\" font-size=\"30\" font-weight=\"bold\" \
+         fill=\"{TITLE}\">NTDS Icons</text>"
     ));
 
     // Affiliation column headers.

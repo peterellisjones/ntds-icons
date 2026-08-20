@@ -1,0 +1,18 @@
+# Edition lives here (not just in Cargo.toml) so that standalone `rustfmt <file>`
+# — e.g. the per-edit format hook — matches `cargo fmt` output. `cargo fmt`
+# passes its own --edition from each crate's Cargo.toml, and the CLI arg
+# overrides this value, so cargo fmt is unaffected.
+edition = "2024"
+
+imports_granularity = "Crate"
+group_imports = "StdExternalCrate"
+format_macro_matchers = true
+format_strings = true
+normalize_comments = true
+normalize_doc_attributes = true
+overflow_delimited_expr = true
+reorder_impl_items = true
+use_field_init_shorthand = true
+use_small_heuristics = "Max"
+use_try_shorthand = true
+condense_wildcard_suffixes = true

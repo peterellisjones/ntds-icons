@@ -1,8 +1,11 @@
 //! Drift guards (require the `build` feature to regenerate the font).
 #![cfg(feature = "build")]
 
-use ntds_icons::build::{FontLayout, build_font};
-use ntds_icons::{FONT_TTF, codepoints};
+use ntds_icons::{
+    FONT_TTF,
+    build::{FontLayout, build_font},
+    codepoints,
+};
 use skrifa::raw::{FontRef, TableProvider};
 
 /// The committed `assets/ntds_icons.ttf` must byte-match a fresh `build_font`.
