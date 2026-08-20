@@ -4,8 +4,10 @@
 //! generated font cannot drift. Lookups return [`char`] (not `&'static str`
 //! or any `dc_types`/egui type) — consumers own their own UI wiring.
 
-use crate::layout::{self, GlyphKey, NUM_HEADING_GLYPHS};
-use crate::shapes::{BdaDecoration, GroupNtdsShapeClass, NtdsShapeClass, ShapeAffiliation};
+use crate::{
+    layout::{self, GlyphKey, NUM_HEADING_GLYPHS},
+    shapes::{BdaDecoration, GroupNtdsShapeClass, NtdsShapeClass, ShapeAffiliation},
+};
 
 /// Construction-centered base symbol. Composes with [`heading_glyph`] /
 /// [`bda_glyph`] overlays (zero-advance combining glyphs).
@@ -39,6 +41,18 @@ pub fn group_geometric_glyph(class: GroupNtdsShapeClass, aff: ShapeAffiliation) 
 #[must_use]
 pub fn bda_glyph(decoration: BdaDecoration) -> char {
     layout::codepoint(GlyphKey::Bda(decoration))
+}
+
+/// Morale decoration overlay glyph — a smiley face. Zero-advance — concatenate
+/// after a base glyph and it renders on top, like a combining mark; the base's
+/// stationary centre dot reads as the nose.
+///
+/// Best composed onto bare-dot interiors (everything except
+/// `Missile`/`Torpedo`/`CommandShip`, whose interior letter or carrier lines
+/// it would overlap). Compatible with a heading vector in the same cluster.
+#[must_use]
+pub fn smiley_glyph() -> char {
+    layout::codepoint(GlyphKey::Smiley)
 }
 
 /// Flat unknown-class glyph: a bare affiliation outline with no interior.
@@ -157,10 +171,11 @@ mod tests {
     }
 
     #[test]
-    fn all_glyphs_has_170_in_order() {
+    fn all_glyphs_has_171_in_order() {
         let v: Vec<_> = all_glyphs().collect();
-        assert_eq!(v.len(), 170);
+        assert_eq!(v.len(), 171);
         assert_eq!(v[0].codepoint as u32, 0xE000);
         assert_eq!(v[169].codepoint as u32, 0xE0A9);
+        assert_eq!(v[170].codepoint as u32, 0xE0AA);
     }
 }

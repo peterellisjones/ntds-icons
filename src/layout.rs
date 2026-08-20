@@ -1,7 +1,7 @@
 //! Single source of truth for the NTDS font's glyph set and PUA codepoint
 //! order.
 //!
-//! Glyphs occupy `U+E000..=U+E0A9` contiguously, in [`keys_in_order`] order;
+//! Glyphs occupy `U+E000..=U+E0AA` contiguously, in [`keys_in_order`] order;
 //! position N maps to codepoint `0xE000 + N` and glyph id `N + 1` (glyph 0 is
 //! `.notdef`). Both the font builder (`build::build_font`) and the
 //! [`crate::codepoints`] lookups derive from here, so the lookups and the font
@@ -36,6 +36,9 @@ pub enum GlyphKey {
     Unknown { aff: ShapeAffiliation },
     /// Perceived-center flat unknown-class.
     UnknownGeometric { aff: ShapeAffiliation },
+    /// Morale decoration overlay — a smiley face (zero advance). Proposed for
+    /// MIL-STD-2525E; retroactively available to NTDS since 1962.
+    Smiley,
 }
 
 /// Horizontal advance class: base symbols advance the pen; BDA + heading
@@ -52,7 +55,7 @@ impl GlyphKey {
     #[must_use]
     pub fn advance(self) -> Advance {
         match self {
-            GlyphKey::Bda(_) | GlyphKey::Heading(_) => Advance::Zero,
+            GlyphKey::Bda(_) | GlyphKey::Heading(_) | GlyphKey::Smiley => Advance::Zero,
             GlyphKey::Base { .. }
             | GlyphKey::Geometric { .. }
             | GlyphKey::Group { .. }
@@ -73,7 +76,7 @@ impl GlyphKey {
             | GlyphKey::GroupGeometric { aff, .. }
             | GlyphKey::Unknown { aff }
             | GlyphKey::UnknownGeometric { aff } => Some(aff),
-            GlyphKey::Bda(_) | GlyphKey::Heading(_) => None,
+            GlyphKey::Bda(_) | GlyphKey::Heading(_) | GlyphKey::Smiley => None,
         }
     }
 }
@@ -85,7 +88,7 @@ impl GlyphKey {
 /// codepoint assignment from `PUA_START` reproduces the legacy codepoints.
 #[must_use]
 pub fn keys_in_order() -> Vec<GlyphKey> {
-    let mut k = Vec::with_capacity(170);
+    let mut k = Vec::with_capacity(171);
     // 1. base, construction-centered (E000–E01F)
     for class in NtdsShapeClass::ALL {
         for aff in ShapeAffiliation::ALL {
@@ -126,6 +129,8 @@ pub fn keys_in_order() -> Vec<GlyphKey> {
     for aff in ShapeAffiliation::ALL {
         k.push(GlyphKey::UnknownGeometric { aff });
     }
+    // 9. morale overlay (E0AA) — appended last so no pre-0.2 codepoint moves.
+    k.push(GlyphKey::Smiley);
     k
 }
 
@@ -165,6 +170,7 @@ pub fn name(key: GlyphKey) -> String {
         GlyphKey::GroupGeometric { class, aff } => format!("geo.group.{class:?}.{aff:?}"),
         GlyphKey::Unknown { aff } => format!("Unknown.{aff:?}"),
         GlyphKey::UnknownGeometric { aff } => format!("geo.Unknown.{aff:?}"),
+        GlyphKey::Smiley => "morale.Smiley".to_string(),
     }
 }
 
@@ -173,17 +179,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn exactly_170_glyphs() {
-        assert_eq!(keys_in_order().len(), 170);
+    fn exactly_171_glyphs() {
+        assert_eq!(keys_in_order().len(), 171);
     }
 
     #[test]
-    fn codepoints_contiguous_e000_to_e0a9() {
+    fn codepoints_contiguous_e000_to_e0aa() {
         let keys = keys_in_order();
         for (i, &key) in keys.iter().enumerate() {
             assert_eq!(codepoint(key) as u32, 0xE000 + i as u32);
         }
         assert_eq!(codepoint(keys[169]) as u32, 0xE0A9);
+        assert_eq!(codepoint(keys[170]) as u32, 0xE0AA);
     }
 
     #[test]
@@ -203,6 +210,7 @@ mod tests {
         );
         assert_eq!(codepoint(GlyphKey::Unknown { aff: Friend }) as u32, 0xE0A2);
         assert_eq!(codepoint(GlyphKey::UnknownGeometric { aff: Friend }) as u32, 0xE0A6);
+        assert_eq!(codepoint(GlyphKey::Smiley) as u32, 0xE0AA);
     }
 
     #[test]
@@ -215,6 +223,7 @@ mod tests {
         assert_eq!(GlyphKey::Unknown { aff: Friend }.affiliation(), Some(Friend));
         assert_eq!(GlyphKey::Bda(BdaDecoration::Uncertain).affiliation(), None);
         assert_eq!(GlyphKey::Heading(3).affiliation(), None);
+        assert_eq!(GlyphKey::Smiley.affiliation(), None);
     }
 
     #[test]
@@ -234,6 +243,7 @@ mod tests {
             "Air.Friend"
         );
         assert_eq!(name(GlyphKey::Heading(27)), "heading.135");
+        assert_eq!(name(GlyphKey::Smiley), "morale.Smiley");
         assert_eq!(name(GlyphKey::Bda(BdaDecoration::ProbablyDestroyed)), "bda.ProbablyDestroyed");
         assert_eq!(
             name(GlyphKey::GroupGeometric {

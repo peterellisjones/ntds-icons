@@ -6,7 +6,7 @@ WOFF2 icon font with a documented Private-Use-Area codepoint map.
 
 ![NTDS Icons specimen](assets/specimen.png)
 
-**▶ Browse the live gallery — [ntds.dronecomgame.com](https://ntds.dronecomgame.com)** — every glyph rendered in the font, affiliation-colored, with click-to-copy codepoints, search/filter, and a base + heading-vector + BDA **composition demo**.
+**▶ Browse the live gallery — [ntds.dronecomgame.com](https://ntds.dronecomgame.com)** — every glyph rendered in the font, affiliation-colored, with click-to-copy codepoints, search/filter, and a base + heading-vector + BDA + morale **composition demo**.
 
 ## What this is — and the gap it fills
 
@@ -31,7 +31,7 @@ See the symbology in real use in the
 
 Grab [`assets/ntds_icons.ttf`](assets/ntds_icons.ttf) (desktop) or
 [`assets/ntds_icons.woff2`](assets/ntds_icons.woff2) (web). The glyphs live in
-the Private Use Area (`U+E000..U+E0A9`).
+the Private Use Area (`U+E000..U+E0AA`).
 
 ```css
 @font-face {
@@ -46,7 +46,7 @@ affiliation (friend / unknown / enemy / neutral), not the font.
 
 ## Codepoint cheat-sheet
 
-Glyphs are assigned sequentially from `U+E000`, packed into eight categories
+Glyphs are assigned sequentially from `U+E000`, packed into nine categories
 with no gaps:
 
 | Range        | Count | Category                                        |
@@ -59,6 +59,7 @@ with no gaps:
 | `E096–E0A1`  | 12    | group symbols, geometric-centered               |
 | `E0A2–E0A5`  | 4     | flat unknown-class (bare affiliation outline)   |
 | `E0A6–E0A9`  | 4     | flat unknown-class, geometric-centered          |
+| `E0AA`       | 1     | morale decoration (zero-advance smiley overlay) |
 
 The **construction-centered** base/group glyphs share an origin so the
 zero-advance **heading** and **BDA** overlays composite on top like combining
@@ -67,12 +68,19 @@ symbol with a heading stalk). The **geometric-centered** variants are shifted
 to their perceived visual center for clean alignment in buttons and labels, and
 do not take overlays.
 
+The **morale decoration** (`U+E0AA`, since v0.2.0) is a third zero-advance
+overlay: a smiley face sized to clear every affiliation outline, whose nose is
+the base symbol's stationary centre dot. Compose it onto any bare-dot interior
+(it will overlap the `M`/`T`/carrier interiors); it stacks with a heading
+vector. Proposed for MIL-STD-2525E on morale grounds; available to NTDS
+retroactively since 1962.
+
 GitHub can't render a custom PUA font inline, so the table below is static; the
 machine-readable map is [`assets/codepoints.json`](assets/codepoints.json), and
 the specimen image above shows the base set rendered.
 
 <details>
-<summary>Full codepoint table (170 glyphs)</summary>
+<summary>Full codepoint table (171 glyphs)</summary>
 
 | Codepoint | Glyph name |
 |---|---|
@@ -246,6 +254,7 @@ the specimen image above shows the base set rendered.
 | `U+E0A7` | `geo.Unknown.Enemy` |
 | `U+E0A8` | `geo.Unknown.Unknown` |
 | `U+E0A9` | `geo.Unknown.Neutral` |
+| `U+E0AA` | `morale.Smiley` |
 
 </details>
 

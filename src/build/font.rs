@@ -44,10 +44,13 @@ use write_fonts::{
     types::{Fixed, GlyphId, NameId},
 };
 
-use crate::layout::{self, Advance, GlyphKey};
-use crate::shapes::{
-    NtdsNodeShape, NtdsShapeClass, ShapeCmd, describe_bda_decoration, describe_group_symbol,
-    describe_heading_vector, describe_node_symbol, describe_symbol, perceived_center_y,
+use crate::{
+    layout::{self, Advance, GlyphKey},
+    shapes::{
+        NtdsNodeShape, NtdsShapeClass, ShapeCmd, describe_bda_decoration, describe_group_symbol,
+        describe_heading_vector, describe_node_symbol, describe_smiley_overlay, describe_symbol,
+        perceived_center_y,
+    },
 };
 
 // ---------------------------------------------------------------------------
@@ -253,9 +256,8 @@ fn glyph_geometry(key: GlyphKey, l: &FontLayout) -> (Vec<ShapeCmd>, f64, f64) {
         GlyphKey::Base { class, aff } => {
             (describe_symbol(class, aff, c, c, r), 0.0, construction_dy)
         }
-        GlyphKey::Bda(dec) => {
-            (describe_bda_decoration(dec, c, c, r), overlay_dx, construction_dy)
-        }
+        GlyphKey::Bda(dec) => (describe_bda_decoration(dec, c, c, r), overlay_dx, construction_dy),
+        GlyphKey::Smiley => (describe_smiley_overlay(c, c, r), overlay_dx, construction_dy),
         GlyphKey::Heading(i) => {
             let degrees = f64::from(i) * 5.0;
             // Nautical degrees (CW from north/+Y) → math radians (CCW from +X).
@@ -279,8 +281,8 @@ fn glyph_geometry(key: GlyphKey, l: &FontLayout) -> (Vec<ShapeCmd>, f64, f64) {
             (describe_node_symbol(NtdsNodeShape::Unknown, aff, c, c, r), 0.0, construction_dy)
         }
         GlyphKey::UnknownGeometric { aff } => {
-            let dy =
-                l.glyph_center_y - f64::from(perceived_center_y(NtdsShapeClass::Surface, aff, c, r));
+            let dy = l.glyph_center_y
+                - f64::from(perceived_center_y(NtdsShapeClass::Surface, aff, c, r));
             (describe_node_symbol(NtdsNodeShape::Unknown, aff, c, c, r), 0.0, dy)
         }
     }

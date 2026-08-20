@@ -4,9 +4,7 @@
 //! [`render_gallery`] injects the glyph data and the woff2 href so the gallery
 //! can never drift from the font.
 
-use crate::codepoints::all_glyphs;
-use crate::layout::GlyphKey;
-use crate::shapes::BdaDecoration;
+use crate::{codepoints::all_glyphs, layout::GlyphKey, shapes::BdaDecoration};
 
 const TEMPLATE: &str = include_str!("template.html");
 
@@ -15,9 +13,7 @@ const TEMPLATE: &str = include_str!("template.html");
 /// `woff2_href` is the `@font-face` `src` URL (e.g. `"ntds_icons.woff2"`).
 #[must_use]
 pub fn render_gallery(woff2_href: &str) -> String {
-    TEMPLATE
-        .replace("__WOFF2_HREF__", woff2_href)
-        .replace("__GLYPH_DATA__", &glyph_data_json())
+    TEMPLATE.replace("__WOFF2_HREF__", woff2_href).replace("__GLYPH_DATA__", &glyph_data_json())
 }
 
 /// A JSON array of every glyph: `{cp, ch, name, cat, class, aff, deg, bda}`.
@@ -31,8 +27,8 @@ fn glyph_data_json() -> String {
         let cp = e.codepoint as u32;
         let (cat, class, aff, deg, bda) = classify(e.key);
         s.push_str(&format!(
-            "{{\"cp\":\"{cp:04X}\",\"ch\":\"\\u{cp:04x}\",\"name\":\"{}\",\"cat\":\"{cat}\",\
-             \"class\":{class},\"aff\":{aff},\"deg\":{deg},\"bda\":{bda}}}",
+            "{{\"cp\":\"{cp:04X}\",\"ch\":\"\\u{cp:04x}\",\"name\":\"{}\",\"cat\":\"{cat}\",\"\
+             class\":{class},\"aff\":{aff},\"deg\":{deg},\"bda\":{bda}}}",
             e.name
         ));
     }
@@ -60,9 +56,7 @@ fn classify(key: GlyphKey) -> (&'static str, String, String, String, String) {
             ("group-geo", q(format!("{class:?}")), aff, null.clone(), null)
         }
         GlyphKey::Unknown { .. } => ("unknown", null.clone(), aff, null.clone(), null),
-        GlyphKey::UnknownGeometric { .. } => {
-            ("unknown-geo", null.clone(), aff, null.clone(), null)
-        }
+        GlyphKey::UnknownGeometric { .. } => ("unknown-geo", null.clone(), aff, null.clone(), null),
         GlyphKey::Heading(i) => {
             ("heading", null.clone(), null.clone(), (f64::from(i) * 5.0).to_string(), null)
         }
@@ -73,6 +67,7 @@ fn classify(key: GlyphKey) -> (&'static str, String, String, String, String) {
             };
             ("bda", null.clone(), null.clone(), null, q(name.to_string()))
         }
+        GlyphKey::Smiley => ("morale", null.clone(), null.clone(), null.clone(), null),
     }
 }
 
@@ -89,10 +84,11 @@ mod tests {
         // font wired
         assert!(html.contains("@font-face"));
         assert!(html.contains("url(\"ntds_icons.woff2\")"));
-        // all 170 glyphs in the data
-        assert_eq!(html.matches("\"cp\":\"").count(), 170);
+        // all 171 glyphs in the data
+        assert_eq!(html.matches("\"cp\":\"").count(), 171);
         assert!(html.contains("\"cp\":\"E000\""));
         assert!(html.contains("\"cp\":\"E0A9\""));
+        assert!(html.contains("\"cp\":\"E0AA\""));
         // composition demo present
         assert!(html.contains("id=\"demo\""));
     }

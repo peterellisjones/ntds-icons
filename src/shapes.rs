@@ -92,13 +92,7 @@ pub enum ShapeCmd {
     /// This matches Bevy's `Gizmos::arc_2d` parameterization where the
     /// isometry rotation equals `direction_angle` and the arc sweeps
     /// `arc_angle` symmetrically around that direction.
-    Arc {
-        cx: f32,
-        cy: f32,
-        r: f32,
-        direction_angle: f32,
-        arc_angle: f32,
-    },
+    Arc { cx: f32, cy: f32, r: f32, direction_angle: f32, arc_angle: f32 },
     /// Stroke a single line segment.
     Line { x1: f32, y1: f32, x2: f32, y2: f32 },
     /// Stroke a closed polygon (first point == last point in the output).
@@ -251,6 +245,56 @@ pub fn describe_bda_decoration(
     cmds
 }
 
+/// Bounding radius of the morale (smiley) overlay face, as a ratio of the
+/// symbol radius.
+///
+/// The no-clipping ceiling for a centred face is the tightest outline — the
+/// enemy diamond, incircle `r/√2 ≈ 0.707r` (half-shape strokes sit at least
+/// that far from centre too). `0.55` sits comfortably inside it.
+pub const SMILEY_FACE_RADIUS_RATIO: f32 = 0.55;
+
+// Face features, as ratios of the face's bounding radius. The widest feature
+// reaches ~1.0, so the face fills its clearance-verified box.
+const SMILEY_EYE_DX: f32 = 0.575;
+const SMILEY_EYE_DY: f32 = 0.55;
+const SMILEY_EYE_R: f32 = 0.20;
+const SMILEY_MOUTH_R: f32 = 0.80;
+/// Angular extent of the smile (150°), centred on straight-down.
+const SMILEY_MOUTH_ARC: f32 = core::f32::consts::PI * 5.0 / 6.0;
+
+/// Return shape commands for the morale (smiley) decoration overlay.
+///
+/// Two filled eyes and a smile arc, centred on the symbol centre — the point
+/// where the stationary dot sits. Composited over a base symbol, the dot reads
+/// as the nose. Sized to clear every affiliation outline (see
+/// [`SMILEY_FACE_RADIUS_RATIO`]); classes whose interior carries a letter
+/// (`Missile`/`Torpedo`) or carrier lines (`CommandShip`) will overlap their
+/// decoration — compose onto bare-dot interiors for the intended read.
+#[must_use]
+pub fn describe_smiley_overlay(cx: f32, cy: f32, radius: f32) -> Vec<ShapeCmd> {
+    let f = SMILEY_FACE_RADIUS_RATIO * radius;
+    vec![
+        ShapeCmd::FilledCircle {
+            cx: cx - SMILEY_EYE_DX * f,
+            cy: cy + SMILEY_EYE_DY * f,
+            r: SMILEY_EYE_R * f,
+        },
+        ShapeCmd::FilledCircle {
+            cx: cx + SMILEY_EYE_DX * f,
+            cy: cy + SMILEY_EYE_DY * f,
+            r: SMILEY_EYE_R * f,
+        },
+        // Centring the sweep on straight-down (3π/2) gives the smile.
+        ShapeCmd::Arc {
+            cx,
+            cy,
+            r: SMILEY_MOUTH_R * f,
+            direction_angle: core::f32::consts::PI - SMILEY_MOUTH_ARC / 2.0,
+            arc_angle: SMILEY_MOUTH_ARC,
+        },
+    ]
+}
+
 /// Length of heading vector line as a multiple of the symbol radius.
 pub const HEADING_VECTOR_LENGTH_RATIO: f32 = 1.7;
 
@@ -297,14 +341,7 @@ pub fn describe_group_symbol(
     emit_base_shape(&mut cmds, shape_class, aff, cx, cy, radius);
 
     // Outer concentric outline at GROUP_OUTER_RADIUS_RATIO × radius
-    emit_base_shape(
-        &mut cmds,
-        shape_class,
-        aff,
-        cx,
-        cy,
-        radius * GROUP_OUTER_RADIUS_RATIO,
-    );
+    emit_base_shape(&mut cmds, shape_class, aff, cx, cy, radius * GROUP_OUTER_RADIUS_RATIO);
 
     // Center dot
     emit_stationary_dot(&mut cmds, cx, cy, radius);
@@ -506,18 +543,8 @@ fn emit_circle(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32) {
 /// `open_at_bottom=true` → upper semicircle (friendly air): `direction_angle = -PI/2`, `arc_angle = PI`
 /// `open_at_bottom=false` → lower semicircle (friendly sub): `direction_angle = PI/2`, `arc_angle = PI`
 fn emit_semicircle(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32, open_at_bottom: bool) {
-    let direction_angle = if open_at_bottom {
-        -FRAC_PI_2
-    } else {
-        FRAC_PI_2
-    };
-    cmds.push(ShapeCmd::Arc {
-        cx,
-        cy,
-        r,
-        direction_angle,
-        arc_angle: PI,
-    });
+    let direction_angle = if open_at_bottom { -FRAC_PI_2 } else { FRAC_PI_2 };
+    cmds.push(ShapeCmd::Arc { cx, cy, r, direction_angle, arc_angle: PI });
 }
 
 /// Diamond (4-point rhombus) with vertices at distance `r` along each axis.
@@ -546,22 +573,16 @@ fn emit_square(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32) {
 /// Upper or lower half of a diamond. `open_at_bottom=true` gives the upper half (^).
 fn emit_half_diamond(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32, open_at_bottom: bool) {
     let tip_y = if open_at_bottom { cy + r } else { cy - r };
-    cmds.push(ShapeCmd::LineStrip(vec![
-        [cx - r, cy],
-        [cx, tip_y],
-        [cx + r, cy],
-    ]));
+    cmds.push(ShapeCmd::LineStrip(vec![[cx - r, cy], [cx, tip_y], [cx + r, cy]]));
 }
 
 /// Upper or lower half of a square. `open_at_bottom=true` gives a ⊓ shape (open at bottom).
 fn emit_half_square(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32, open_at_bottom: bool) {
     let bar_y = if open_at_bottom { cy + r } else { cy - r };
-    cmds.push(ShapeCmd::LineStrip(vec![
-        [cx - r, cy],
-        [cx - r, bar_y],
-        [cx + r, bar_y],
-        [cx + r, cy],
-    ]));
+    cmds.push(ShapeCmd::LineStrip(vec![[cx - r, cy], [cx - r, bar_y], [cx + r, bar_y], [
+        cx + r,
+        cy,
+    ]]));
 }
 
 /// Inset fraction for cross shape — determines the width of each arm relative
@@ -620,19 +641,9 @@ fn emit_carrier_lines(cmds: &mut Vec<ShapeCmd>, aff: ShapeAffiliation, cx: f32, 
         ShapeAffiliation::Unknown | ShapeAffiliation::Neutral => r,
     };
     // Left line
-    cmds.push(ShapeCmd::Line {
-        x1: cx - dx,
-        y1: cy - h,
-        x2: cx - dx,
-        y2: cy + h,
-    });
+    cmds.push(ShapeCmd::Line { x1: cx - dx, y1: cy - h, x2: cx - dx, y2: cy + h });
     // Right line
-    cmds.push(ShapeCmd::Line {
-        x1: cx + dx,
-        y1: cy - h,
-        x2: cx + dx,
-        y2: cy + h,
-    });
+    cmds.push(ShapeCmd::Line { x1: cx + dx, y1: cy - h, x2: cx + dx, y2: cy + h });
 }
 
 /// Helicopter "ears" — angled lines from the symbol perimeter out to the
@@ -699,19 +710,9 @@ fn emit_letter_m(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32) {
 fn emit_letter_t(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32) {
     let s = r * 0.4;
     // Horizontal bar across the top.
-    cmds.push(ShapeCmd::Line {
-        x1: cx - s,
-        y1: cy + s,
-        x2: cx + s,
-        y2: cy + s,
-    });
+    cmds.push(ShapeCmd::Line { x1: cx - s, y1: cy + s, x2: cx + s, y2: cy + s });
     // Vertical stem from the bar down to the bottom.
-    cmds.push(ShapeCmd::Line {
-        x1: cx,
-        y1: cy + s,
-        x2: cx,
-        y2: cy - s,
-    });
+    cmds.push(ShapeCmd::Line { x1: cx, y1: cy + s, x2: cx, y2: cy - s });
 }
 
 /// Small filled dot at center.
