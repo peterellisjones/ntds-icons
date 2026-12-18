@@ -169,5 +169,6 @@
   { "codepoint": "U+E0A7", "name": "geo.Unknown.Enemy" },
   { "codepoint": "U+E0A8", "name": "geo.Unknown.Unknown" },
   { "codepoint": "U+E0A9", "name": "geo.Unknown.Neutral" },
-  { "codepoint": "U+E0AA", "name": "morale.Smiley" }
+  { "codepoint": "U+E0AA", "name": "morale.Smiley" },
+  { "codepoint": "U+E0AB", "name": "installation.Mark" }
 ]

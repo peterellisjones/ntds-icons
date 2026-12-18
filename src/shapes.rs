@@ -298,6 +298,38 @@ pub fn describe_smiley_overlay(cx: f32, cy: f32, radius: f32) -> Vec<ShapeCmd> {
 /// Length of heading vector line as a multiple of the symbol radius.
 pub const HEADING_VECTOR_LENGTH_RATIO: f32 = 1.7;
 
+/// Height of the installation mark's centreline above the symbol centre, as
+/// a fraction of the symbol radius. Above the frame top (1.0) and inside the
+/// extent heading vectors already reach ([`HEADING_VECTOR_LENGTH_RATIO`]).
+pub const INSTALLATION_MARK_OFFSET_RATIO: f32 = 1.32;
+const _: () = {
+    assert!(INSTALLATION_MARK_OFFSET_RATIO > 1.0, "the bar must clear the frame top");
+    assert!(
+        INSTALLATION_MARK_OFFSET_RATIO < HEADING_VECTOR_LENGTH_RATIO,
+        "the bar must stay within the extent heading-vector overlays already reach"
+    );
+};
+
+/// Return shape commands for the installation mark: a horizontal bar above
+/// the symbol, after the MIL-STD-2525 installation indicator, marking a fixed
+/// site rather than a mobile platform.
+///
+/// The bar's ends sit on the outer edges of the neutral cross's top arm. The
+/// arm's strokes are centred on `±CROSS_INSET * radius`, so the half-length
+/// adds half of `stroke_width` — the width the caller strokes every line at,
+/// butt-capped — and the mark lines up at any stroke weight.
+#[must_use]
+pub fn describe_installation_mark(
+    cx: f32,
+    cy: f32,
+    radius: f32,
+    stroke_width: f32,
+) -> Vec<ShapeCmd> {
+    let half = CROSS_INSET * radius + stroke_width / 2.0;
+    let y = cy + INSTALLATION_MARK_OFFSET_RATIO * radius;
+    vec![ShapeCmd::Line { x1: cx - half, y1: y, x2: cx + half, y2: y }]
+}
+
 /// Return shape commands for a heading vector line from symbol center
 /// outward at the given angle.
 ///
@@ -587,7 +619,7 @@ fn emit_half_square(cmds: &mut Vec<ShapeCmd>, cx: f32, cy: f32, r: f32, open_at_
 
 /// Inset fraction for cross shape — determines the width of each arm relative
 /// to the overall radius. A cross is a 12-sided polygon (square with notches).
-const CROSS_INSET: f32 = 0.60;
+pub const CROSS_INSET: f32 = 0.60;
 
 /// Cross shape (neutral affiliation) — a 12-sided polygon formed by cutting
 /// notches from each corner of a square.

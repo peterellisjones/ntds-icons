@@ -48,8 +48,8 @@ use crate::{
     layout::{self, Advance, GlyphKey},
     shapes::{
         NtdsNodeShape, NtdsShapeClass, ShapeCmd, describe_bda_decoration, describe_group_symbol,
-        describe_heading_vector, describe_node_symbol, describe_smiley_overlay, describe_symbol,
-        perceived_center_y,
+        describe_heading_vector, describe_installation_mark, describe_node_symbol,
+        describe_smiley_overlay, describe_symbol, perceived_center_y,
     },
 };
 
@@ -258,6 +258,11 @@ fn glyph_geometry(key: GlyphKey, l: &FontLayout) -> (Vec<ShapeCmd>, f64, f64) {
         }
         GlyphKey::Bda(dec) => (describe_bda_decoration(dec, c, c, r), overlay_dx, construction_dy),
         GlyphKey::Smiley => (describe_smiley_overlay(c, c, r), overlay_dx, construction_dy),
+        GlyphKey::Installation => {
+            #[allow(clippy::cast_possible_truncation)]
+            let stroke_width = l.stroke_width as f32;
+            (describe_installation_mark(c, c, r, stroke_width), overlay_dx, construction_dy)
+        }
         GlyphKey::Heading(i) => {
             let degrees = f64::from(i) * 5.0;
             // Nautical degrees (CW from north/+Y) → math radians (CCW from +X).

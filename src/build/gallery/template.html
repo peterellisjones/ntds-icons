@@ -131,6 +131,8 @@
       </select>
       <label for="demo-morale">Morale</label>
       <label class="check-row"><input type="checkbox" id="demo-morale"> Smiley (U+E0AA)</label>
+      <label for="demo-installation">Installation</label>
+      <label class="check-row"><input type="checkbox" id="demo-installation"> Fixed site (U+E0AB)</label>
     </div>
     <div class="stage">
       <span id="demo-preview"></span>
@@ -167,7 +169,7 @@ const CAT_ORDER = [
   ["group", "Groups"], ["group-geo", "Group geometric"],
   ["unknown", "Unknown class"], ["unknown-geo", "Unknown geometric"],
   ["heading", "Heading vectors"], ["bda", "BDA decorations"],
-  ["morale", "Morale decorations"],
+  ["morale", "Morale decorations"], ["installation", "Installation mark"],
 ];
 const colorFor = g => g.aff ? AFF_COLOR[g.aff] : NEUTRAL;
 function copyText(t, el) {
@@ -246,6 +248,7 @@ const dHeading = document.getElementById("demo-heading");
 const dHeadingOut = document.getElementById("demo-heading-out");
 const dBda = document.getElementById("demo-bda");
 const dMorale = document.getElementById("demo-morale");
+const dInstallation = document.getElementById("demo-installation");
 const dPreview = document.getElementById("demo-preview");
 const dCodes = document.getElementById("demo-codes");
 const dCopy = document.getElementById("demo-copy");
@@ -268,16 +271,18 @@ function updateDemo() {
     ? find("bda", g => g.bda === dBda.value)
     : find("heading", g => g.deg === deg);
   const morale = dMorale.checked ? find("morale", () => true) : null;
+  const installation = dInstallation.checked ? find("installation", () => true) : null;
   dPreview.style.color = AFF_COLOR[dAff.value];
-  dPreview.textContent = base.ch + (overlay ? overlay.ch : "") + (morale ? morale.ch : "");
+  dPreview.textContent = base.ch + (overlay ? overlay.ch : "") + (morale ? morale.ch : "") + (installation ? installation.ch : "");
   const codes = ["U+" + base.cp]
     .concat(overlay ? ["U+" + overlay.cp] : [])
     .concat(morale ? ["U+" + morale.cp] : [])
+    .concat(installation ? ["U+" + installation.cp] : [])
     .join(" ");
   dCodes.textContent = codes;
   dCopy.onclick = () => copyText(codes, dCopy);
 }
-[dClass, dAff, dHeading, dBda, dMorale].forEach(el => el.addEventListener("input", updateDemo));
+[dClass, dAff, dHeading, dBda, dMorale, dInstallation].forEach(el => el.addEventListener("input", updateDemo));
 updateDemo();
 </script>
 </body>

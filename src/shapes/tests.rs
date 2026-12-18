@@ -7,9 +7,10 @@
 use std::f32::consts::{FRAC_PI_2, PI};
 
 use super::{
-    BdaDecoration, GROUP_OUTER_RADIUS_RATIO, GroupNtdsShapeClass, HEADING_VECTOR_LENGTH_RATIO,
-    NtdsShapeClass, ShapeAffiliation, ShapeCmd, base_shape_center_y, describe_bda_decoration,
-    describe_group_symbol, describe_heading_vector, describe_smiley_overlay, describe_symbol,
+    BdaDecoration, CROSS_INSET, GROUP_OUTER_RADIUS_RATIO, GroupNtdsShapeClass,
+    HEADING_VECTOR_LENGTH_RATIO, INSTALLATION_MARK_OFFSET_RATIO, NtdsShapeClass, ShapeAffiliation,
+    ShapeCmd, base_shape_center_y, describe_bda_decoration, describe_group_symbol,
+    describe_heading_vector, describe_installation_mark, describe_smiley_overlay, describe_symbol,
     perceived_center_y,
 };
 
@@ -474,4 +475,56 @@ fn smiley_overlay_is_two_eyes_and_a_smile_inside_the_diamond_incircle() {
         assert!(ex.hypot(*ey) + er < incircle);
     }
     assert!(mouth_r < incircle);
+}
+
+fn only_line(cmds: &[ShapeCmd]) -> (f32, f32, f32, f32) {
+    match cmds {
+        [ShapeCmd::Line { x1, y1, x2, y2 }] => (*x1, *y1, *x2, *y2),
+        other => panic!("expected exactly one Line, got {other:?}"),
+    }
+}
+
+#[test]
+fn installation_mark_is_one_horizontal_line_above_the_frame() {
+    let (_, y1, _, y2) = only_line(&describe_installation_mark(10.0, 20.0, 8.0, 1.2));
+    let expected_y = 20.0 + INSTALLATION_MARK_OFFSET_RATIO * 8.0;
+    assert!((y1 - expected_y).abs() < 1e-5, "y1 {y1} != {expected_y}");
+    assert!((y2 - expected_y).abs() < 1e-5, "y2 {y2} != {expected_y}");
+}
+
+#[test]
+fn installation_mark_spans_the_neutral_cross_top_arm_outer_edges() {
+    let (cx, cy, r, sw) = (10.0, 20.0, 8.0, 1.2);
+    let (x1, _, x2, _) = only_line(&describe_installation_mark(cx, cy, r, sw));
+    assert!((CROSS_INSET - 0.60).abs() < f32::EPSILON, "arm inset is the 0.60 cross geometry");
+
+    // The cross's top arm: the vertices at the frame's top edge (y == cy + r).
+    let cross = describe_symbol(NtdsShapeClass::Surface, ShapeAffiliation::Neutral, cx, cy, r);
+    let arm_xs: Vec<f32> = cross
+        .iter()
+        .find_map(|c| match c {
+            ShapeCmd::ClosedLineStrip(pts) => Some(pts.clone()),
+            _ => None,
+        })
+        .expect("neutral cross outline")
+        .iter()
+        .filter(|[_, y]| (y - (cy + r)).abs() < 1e-5)
+        .map(|[x, _]| *x)
+        .collect();
+    let arm_left = arm_xs.iter().copied().fold(f32::INFINITY, f32::min);
+    let arm_right = arm_xs.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+
+    // Butt-capped bar ends sit on the arm strokes' OUTER edges: half a stroke
+    // beyond the stroke centrelines.
+    assert!(
+        (x1 - (arm_left - sw / 2.0)).abs() < 1e-5,
+        "x1 {x1} vs arm outer {}",
+        arm_left - sw / 2.0
+    );
+    assert!(
+        (x2 - (arm_right + sw / 2.0)).abs() < 1e-5,
+        "x2 {x2} vs arm outer {}",
+        arm_right + sw / 2.0
+    );
+    assert!((x1 - (cx - (0.60 * r + sw / 2.0))).abs() < 1e-5);
 }
