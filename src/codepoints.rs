@@ -55,6 +55,14 @@ pub fn smiley_glyph() -> char {
     layout::codepoint(GlyphKey::Smiley)
 }
 
+/// Installation-mark overlay glyph — a bar above the frame marking a fixed
+/// site. Zero-advance — concatenate after a construction-centred base glyph
+/// ([`glyph`]); the perceived-centre glyphs do not support overlays.
+#[must_use]
+pub fn installation_glyph() -> char {
+    layout::codepoint(GlyphKey::Installation)
+}
+
 /// Flat unknown-class glyph: a bare affiliation outline with no interior.
 #[must_use]
 pub fn unknown_glyph(aff: ShapeAffiliation) -> char {
@@ -171,11 +179,11 @@ mod tests {
     }
 
     #[test]
-    fn all_glyphs_has_171_in_order() {
+    fn all_glyphs_has_172_in_order() {
         let v: Vec<_> = all_glyphs().collect();
-        assert_eq!(v.len(), 171);
+        assert_eq!(v.len(), 172);
         assert_eq!(v[0].codepoint as u32, 0xE000);
         assert_eq!(v[169].codepoint as u32, 0xE0A9);
-        assert_eq!(v[170].codepoint as u32, 0xE0AA);
+        assert_eq!(v[171].codepoint as u32, 0xE0AB);
     }
 }

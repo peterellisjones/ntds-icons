@@ -68,6 +68,7 @@ fn classify(key: GlyphKey) -> (&'static str, String, String, String, String) {
             ("bda", null.clone(), null.clone(), null, q(name.to_string()))
         }
         GlyphKey::Smiley => ("morale", null.clone(), null.clone(), null.clone(), null),
+        GlyphKey::Installation => ("installation", null.clone(), null.clone(), null.clone(), null),
     }
 }
 
@@ -84,11 +85,11 @@ mod tests {
         // font wired
         assert!(html.contains("@font-face"));
         assert!(html.contains("url(\"ntds_icons.woff2\")"));
-        // all 171 glyphs in the data
-        assert_eq!(html.matches("\"cp\":\"").count(), 171);
+        // all 172 glyphs in the data
+        assert_eq!(html.matches("\"cp\":\"").count(), 172);
         assert!(html.contains("\"cp\":\"E000\""));
         assert!(html.contains("\"cp\":\"E0A9\""));
-        assert!(html.contains("\"cp\":\"E0AA\""));
+        assert!(html.contains("\"cp\":\"E0AB\""));
         // composition demo present
         assert!(html.contains("id=\"demo\""));
     }

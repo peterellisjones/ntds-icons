@@ -36,9 +36,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn json_has_171_entries_and_anchors() {
+    fn json_has_172_entries_and_anchors() {
         let j = codepoints_json();
-        assert_eq!(j.matches("\"codepoint\"").count(), 171);
+        assert_eq!(j.matches("\"codepoint\"").count(), 172);
         assert!(j.contains("\"U+E000\""));
         assert!(j.contains("\"U+E0A9\""));
         assert!(j.contains("\"U+E0AA\""));
@@ -49,6 +49,6 @@ mod tests {
     fn table_has_header_and_rows() {
         let t = readme_table();
         assert!(t.starts_with("| Codepoint |"));
-        assert_eq!(t.matches("| `U+").count(), 171);
+        assert_eq!(t.matches("| `U+").count(), 172);
     }
 }

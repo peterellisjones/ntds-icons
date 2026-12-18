@@ -6,7 +6,7 @@ WOFF2 icon font with a documented Private-Use-Area codepoint map.
 
 ![NTDS Icons specimen](assets/specimen.png)
 
-**▶ Browse the live gallery — [ntds.dronecomgame.com](https://ntds.dronecomgame.com)** — every glyph rendered in the font, affiliation-colored, with click-to-copy codepoints, search/filter, and a base + heading-vector + BDA + morale **composition demo**.
+**▶ Browse the live gallery — [ntds.dronecomgame.com](https://ntds.dronecomgame.com)** — every glyph rendered in the font, affiliation-colored, with click-to-copy codepoints, search/filter, and a base + heading-vector + BDA + morale **composition demo** (plus the installation mark).
 
 ## What this is — and the gap it fills
 
@@ -60,6 +60,7 @@ with no gaps:
 | `E0A2–E0A5`  | 4     | flat unknown-class (bare affiliation outline)   |
 | `E0A6–E0A9`  | 4     | flat unknown-class, geometric-centered          |
 | `E0AA`       | 1     | morale decoration (zero-advance smiley overlay) |
+| `E0AB`       | 1     | installation mark (zero-advance fixed-site bar overlay) |
 
 The **construction-centered** base/group glyphs share an origin so the
 zero-advance **heading** and **BDA** overlays composite on top like combining
@@ -74,6 +75,13 @@ the base symbol's stationary centre dot. Compose it onto any bare-dot interior
 (it will overlap the `M`/`T`/carrier interiors); it stacks with a heading
 vector. Proposed for MIL-STD-2525E on morale grounds; available to NTDS
 retroactively since 1962.
+
+The **installation mark** (`U+E0AB`, since v0.3.0) is a zero-advance overlay
+after the MIL-STD-2525 installation indicator: a bar above the frame marking a
+fixed site (a moored platform, a shore station) rather than a mobile
+platform. Its ends sit on the outer edges of the neutral cross's top arm at the
+font's stroke weight. In Rust, `shapes::describe_installation_mark` takes the
+renderer's stroke width so the alignment holds at any line weight.
 
 GitHub can't render a custom PUA font inline, so the table below is static; the
 machine-readable map is [`assets/codepoints.json`](assets/codepoints.json), and
@@ -255,6 +263,7 @@ the specimen image above shows the base set rendered.
 | `U+E0A8` | `geo.Unknown.Unknown` |
 | `U+E0A9` | `geo.Unknown.Neutral` |
 | `U+E0AA` | `morale.Smiley` |
+| `U+E0AB` | `installation.Mark` |
 
 </details>
 
